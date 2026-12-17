@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificates | Gowtham</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .certs { display: grid; gap: 1.25rem; }
+    .certs article { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+    .certs article > a { flex: 1 1 260px; }
+    .certs img { width: 100%; display: block; border-radius: 8px; border: 1px solid #dbe3f0; }
+    .certs article > div { flex: 1 1 220px; }
+    .certs h2 { margin-top: 0; line-height: 1.3; }
+    .certs .meta { color: #2563eb; margin: .4rem 0; }
+    .certs h3 { font-size: 1rem; margin-top: .75rem; }
+    .certs ul { padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">Gowtham</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="certificates.html" aria-current="page">Certificates</a>
+      <a href="resume.html">Resume</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1>Certificates</h1>
+    <div id="list" class="certs"></div>
+  </main>
+
+  <script>
+    const certificates = [
+      {"title": "AWS Cloud Practitioner Essentials", "provider": "AWS Training & Certification", "date": "23 Nov 2026", "description": "An introduction to the AWS cloud.", "points": ["Cloud basics", "Core AWS services", "Security and pricing"], "file": "images/aws-cloud.jpg"},
+      {"title": "AWS Database Migration Service: Getting Started", "provider": "AWS Training & Certification", "date": "23 Nov 2026", "description": "Moving databases to AWS with AWS DMS.", "points": ["Database migration basics", "Source and target endpoints", "Migration tasks"], "file": "images/aws-dms.jpg"},
+      {"title": "Azure SQL Database Infrastructure", "provider": "Simplilearn SkillUp", "date": "31 Oct 2026", "description": "Running SQL databases on Microsoft Azure.", "points": ["Azure SQL basics", "Deployment options", "Database security"], "file": "images/azure-sql.jpg"},
+      {"title": "Introduction to Cloud Computing", "provider": "Simplilearn SkillUp", "date": "11 Nov 2026", "description": "The basic ideas behind cloud computing.", "points": ["What cloud computing is", "IaaS, PaaS and SaaS", "Public, private and hybrid cloud"], "file": "images/cloud-computing.jpg"},
+      {"title": "Agentic AI Webinar", "provider": "Brand Monk Academy", "date": "13 Nov 2026", "description": "AI systems that plan and carry out tasks.", "points": ["What AI agents are", "Planning and tool use", "Real-world uses"], "file": "images/agentic-ai.jpg"},
+      {"title": "Build Your Own AI Employee", "provider": "WsCube Tech", "date": "13 Nov 2026", "description": "Using AI agents to handle routine work.", "points": ["AI assistants and agents", "Workflow automation", "Writing clear instructions"], "file": "images/ai-employee.jpg"},
+      {"title": "From Problem Statement to AI Solution", "provider": "Adaption & ECLearnix (with KIT)", "date": "12 Nov 2026", "description": "Turning a problem statement into an AI solution.", "points": ["Understanding the problem", "Planning an AI solution", "Building with Adaption"], "file": "images/adaption-workshop.jpg"},
+      {"title": "Bug Bounty Ethical Hacking Masterclass", "provider": "WsCube Tech", "date": "1 Nov 2026", "description": "A beginner introduction to ethical hacking.", "points": ["Bug bounty programs", "Common web vulnerabilities", "Responsible reporting"], "file": "images/bug-bounty.jpg"},
+      {"title": "Data Analytics Webinar", "provider": "Brand Monk Academy", "date": "10 Nov 2026", "description": "Using data to support decisions.", "points": ["Collecting and cleaning data", "Finding patterns", "Charts and dashboards"], "file": "images/data-analytics.jpg"},
+      {"title": "Excel Dashboard for Beginners", "provider": "Simplilearn SkillUp", "date": "11 Nov 2026", "description": "Building simple dashboards in Excel.", "points": ["Organising data", "Pivot tables", "Charts and dashboard layout"], "file": "images/excel.jpg"},
+      {"title": "Embedded Systems", "provider": "Simplilearn SkillUp", "date": "11 Nov 2026", "description": "Computers built into devices.", "points": ["Microcontrollers", "Sensors and actuators", "Embedded applications"], "file": "images/embedded.jpg"},
+      {"title": "Digital Marketing Webinar", "provider": "Brand Monk Academy", "date": "11 Nov 2026", "description": "Promoting products and services online.", "points": ["Search engine optimisation", "Social media marketing", "Measuring results"], "file": "images/digital-marketing.jpg"},
+      {"title": "MATLAB Onramp", "provider": "MathWorks", "date": "12 Nov 2026", "description": "A two-hour introduction to MATLAB.", "points": ["Variables and commands", "Vectors and matrices", "Plotting data"], "file": "images/matlab.jpg"},
+      {"title": "Git Training", "provider": "Simplilearn SkillUp", "date": "11 Nov 2026", "description": "Version control for code.", "points": ["Repositories and commits", "Branching and merging", "Working with remotes"], "file": "images/git.jpg"},
+      {"title": "Foundations of IT Infrastructure", "provider": "Simplilearn SkillUp", "date": "11 Nov 2026", "description": "The building blocks of IT systems.", "points": ["Hardware and software", "Networks and servers", "Storage and security"], "file": "images/it-infrastructure.jpg"},
+      {"title": "Introduction to Semiconductors", "provider": "Simplilearn SkillUp", "date": "11 Nov 2026", "description": "The materials behind electronic chips.", "points": ["Conductors and semiconductors", "Diodes and transistors", "Uses in electronics"], "file": "images/semiconductors.jpg"},
+      {"title": "Backend in the AI Era", "provider": "GUVI (HCL)", "date": "12 Nov 2026", "description": "Building AI agents that take action.", "points": ["Backend basics for AI", "Agents and APIs", "Actions beyond text generation"], "file": "images/guvi-backend-ai.png"},
+      {"title": "Semiconductor Optics & AI-Powered Sensing", "provider": "EduCare Taiwan", "date": "6 Nov 2026", "description": "Semiconductor light devices and AI sensing.", "points": ["Light and semiconductors", "Optical sensors", "AI in sensing"], "file": "images/semi-optics.jpg"},
+      {"title": "Integrated Circuits & Biomedical Innovations", "provider": "EduCare Taiwan", "date": "20 Nov 2026", "description": "Chips used in healthcare technology.", "points": ["Integrated circuit basics", "Biomedical sensors", "Healthcare applications"], "file": "images/ic-biomedical.jpg"},
+      {"title": "Project Expo: Waste Paper to Seed Paper", "provider": "KPR Institute of Engineering and Technology", "date": "8 Sep 2026", "description": "Project Expo entry on making seed paper from waste paper.", "points": ["Recycling waste paper", "Making seed paper", "Presenting a project"], "file": "images/seed-paper.jpg"},
+      {"title": "Hands-Only CPR", "provider": "American Heart Association", "date": "10 Oct 2026", "description": "Hands-Only CPR awareness training.", "points": ["Recognising an emergency", "Calling for help", "Chest compressions"], "file": "images/cpr.jpg"}
+    ];
+
+    certificates.forEach(c => {
+      document.getElementById("list").innerHTML += `
+        <article>
+          <a href="${c.file}" target="_blank"><img src="${c.file}" alt="${c.title}" loading="lazy"></a>
+          <div>
+            <h2>${c.title}</h2>
+            <p class="meta"><strong>${c.provider}</strong><br>${c.date}</p>
+            <p>${c.description}</p>
+            <h3>Key topics</h3>
+            <ul>${c.points.map(p => `<li>${p}</li>`).join("")}</ul>
+          </div>
+        </article>`;
+    });
+  </script>
+  <div id="viewer" style="display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.9); padding:4rem 1rem 1rem; align-items:center; justify-content:center;">
+    <button type="button" style="position:absolute; top:1rem; right:1rem; padding:.5rem 1.2rem; cursor:pointer;">Close ✕</button>
+    <img id="big" alt="Certificate" style="max-width:100%; max-height:100%;">
+  </div>
+
+  <script>
+    const viewer = document.getElementById("viewer");
+    document.getElementById("list").addEventListener("click", e => {
+      const img = e.target.closest("img");
+      if (!img) return;
+      e.preventDefault();
+      document.getElementById("big").src = img.getAttribute("src");
+      viewer.style.display = "flex";
+    });
+    viewer.addEventListener("click", e => {
+      if (e.target.id !== "big") viewer.style.display = "none";
+    });
+  </script>
+</body>
+</html>
