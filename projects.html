@@ -28,7 +28,7 @@
     <ul class="tags"><li>ESP32</li><li>IR sensors</li><li>PIR sensor</li><li>Relay</li><li>Wi-Fi</li></ul>
 
     <h2>3D model: Smart Classroom</h2>
-    <p>Drag to rotate. Press the buttons to see the light and fan respond to people in the room.</p>
+    <p>Drag to rotate. Press the buttons to watch a person walk through the door and the light and fan respond.</p>
     <div id="model" style="width:100%; height:380px; background:#e8effd; border-radius:8px; cursor:grab; touch-action:none;"></div>
     <p><button type="button" id="in">Person enters</button> <button type="button" id="out">Person leaves</button> <strong id="status">People: 0 · Light and fan OFF</strong></p>
     <h2>Waste Paper to Seed Paper</h2>
@@ -56,17 +56,21 @@
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
       m.position.set(x, y, z); parent.add(m); return m;
     }
-    block(8, 0.2, 7, 0xb8c2d6, 0, -0.1, 0);          // floor
+    block(14, 0.2, 7, 0xb8c2d6, 3, -0.11, 0);        // floor (extended outside the room)
     block(8, 3, 0.15, 0xffffff, 0, 1.5, -3.5);       // back wall
-    block(0.15, 3, 7, 0xf1f4fa, -4, 1.5, 0);         // side wall
+    // side wall with a door gap (door between z = 1.0 and z = 3.0)
+    block(0.15, 3, 4.5, 0xf1f4fa, -4, 1.5, -1.25);   // wall part 1
+    block(0.15, 3, 0.5, 0xf1f4fa, -4, 1.5, 3.25);    // wall part 2
+    block(0.15, 0.8, 2, 0xf1f4fa, -4, 2.6, 2);       // wall above door
+    block(0.2, 0.06, 2, 0x92400e, -4, 0.03, 2);      // door mat
     block(3.5, 1.4, 0.05, 0x14532d, 0, 1.6, -3.4);   // board
     for (const x of [-2, 0.3, 2.6]) for (const z of [-1, 1.2]) {
       block(1.5, 0.1, 0.7, 0xb7793f, x, 0.8, z);
       block(1.3, 0.8, 0.08, 0x334155, x, 0.4, z);
       block(0.6, 0.1, 0.5, 0x2563eb, x, 0.45, z + 0.8);
     }
-    block(0.12, 0.3, 0.12, 0xef4444, -3.9, 1.2, 1.6);  // IR sensor 1
-    block(0.12, 0.3, 0.12, 0xef4444, -3.9, 1.2, 2.4);  // IR sensor 2
+    block(0.12, 0.3, 0.12, 0xef4444, -3.9, 1.2, 1.0);  // IR sensor 1 (outer side)
+    block(0.12, 0.3, 0.12, 0xef4444, -3.9, 1.2, 3.0);  // IR sensor 2
     block(0.3, 0.6, 0.8, 0x0f766e, -3.85, 2, 0);       // ESP32 box
     const lamp = block(2.5, 0.12, 0.2, 0x777777, 0, 2.7, -3.3);
     const glow = new THREE.PointLight(0xffdd88, 0, 9); glow.position.set(0, 2.6, -2); room.add(glow);
@@ -74,16 +78,87 @@
     block(2.4, 0.06, 0.3, 0x475569, 0, 0, 0, fan);
     block(0.3, 0.06, 2.4, 0x475569, 0, 0, 0, fan);
 
-    let people = 0, lastX = null;
-    function update(change) {
-      people = Math.max(0, people + change);
+    // ---- walking people ----
+    const colors = [0xf97316, 0x8b5cf6, 0xec4899, 0x0ea5e9, 0x22c55e, 0xeab308];
+    let colorIndex = 0;
+    const walkers = [];       // people currently walking
+    const insidePeople = [];  // people standing inside the room
+    const spots = [[-2.8, 0.3], [-1, 2.4], [1.3, 2.4], [3.2, 0.3], [-1, -2.2], [1.3, -2.2], [3.4, 2.3], [-2.8, -2]];
+
+    function makePerson() {
+      const p = new THREE.Group();
+      const mat = c => new THREE.MeshLambertMaterial({ color: c });
+      const shirt = colors[colorIndex++ % colors.length], skin = 0xfcd5b0;
+
+      // body
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.6, 16), mat(shirt));
+      body.position.y = 0.85; p.add(body);
+
+      // head, hair, eyes
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 20), mat(skin));
+      head.position.y = 1.37; p.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 20, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x1e1b18));
+      hair.position.y = 1.39; hair.rotation.x = -0.25; p.add(hair);
+      for (const ex of [-0.06, 0.06]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), mat(0x000000));
+        eye.position.set(ex, 1.39, 0.155); p.add(eye);
+      }
+
+      // limb with pivot at the top (so it swings from hip / shoulder)
+      function limb(len, r, color, x, y) {
+        const g = new THREE.Group(); g.position.set(x, y, 0);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat(color));
+        m.position.y = -len / 2; g.add(m); p.add(g); return g;
+      }
+      p.userData.legL = limb(0.55, 0.07, 0x1e293b, -0.1, 0.55);
+      p.userData.legR = limb(0.55, 0.07, 0x1e293b, 0.1, 0.55);
+      p.userData.armL = limb(0.5, 0.05, shirt, -0.28, 1.1);
+      p.userData.armR = limb(0.5, 0.05, shirt, 0.28, 1.1);
+
+      room.add(p); return p;
+    }
+
+    // path: list of [x, z] points; person walks through them one by one
+    function walk(person, path, onDone) {
+      walkers.push({ person, path, i: 0, onDone });
+    }
+
+    let people = 0, busy = 0, lastX = null;
+    function refresh() {
       lamp.material.color.set(people ? 0xfff3b0 : 0x777777);
       lamp.material.emissive.set(people ? 0xffcc44 : 0x000000);
       glow.intensity = people ? 1 : 0;
       document.getElementById("status").textContent = `People: ${people} · Light and fan ${people ? "ON" : "OFF"}`;
+      document.getElementById("out").disabled = insidePeople.length === 0;
     }
-    document.getElementById("in").onclick = () => update(1);
-    document.getElementById("out").onclick = () => update(-1);
+
+    function personEnters() {
+      const p = makePerson();
+      p.position.set(-7, 0, 2); p.rotation.y = Math.PI / 2;
+      const spot = spots[insidePeople.length % spots.length];
+      busy++;
+      // walk to the door (sensor 1 then sensor 2), count, then walk to a spot
+      walk(p, [[-5.5, 2], [-3.2, 2]], () => {
+        people++; refresh();                       // counted when it crosses the door sensors
+        insidePeople.push(p); refresh();
+        walk(p, [[-2.2, 2], spot], () => { busy--; });
+      });
+    }
+
+    function personLeaves() {
+      if (!insidePeople.length) return;
+      const p = insidePeople.shift();
+      busy++;
+      refresh();
+      walk(p, [[-2.2, 2], [-3.2, 2], [-5.5, 2], [-8, 2]], () => {
+        people = Math.max(0, people - 1); refresh();   // counted after crossing the door
+        room.remove(p); busy--;
+      });
+    }
+
+    document.getElementById("in").onclick = personEnters;
+    document.getElementById("out").onclick = personLeaves;
+
     box.onpointerdown = e => { lastX = e.clientX; box.setPointerCapture(e.pointerId); };
     box.onpointerup = box.onpointercancel = () => lastX = null;
     box.onpointermove = e => {
@@ -97,8 +172,42 @@
       camera.updateProjectionMatrix();
     }
     window.addEventListener("resize", size); size();
+
+    function swing(person, a) {
+      const u = person.userData;
+      u.legL.rotation.x = a;  u.legR.rotation.x = -a;
+      u.armL.rotation.x = -a; u.armR.rotation.x = a;
+    }
+
+    function moveWalkers() {
+      for (let k = walkers.length - 1; k >= 0; k--) {
+        const w = walkers[k];
+        const [tx, tz] = w.path[w.i];
+        const dx = tx - w.person.position.x, dz = tz - w.person.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.06) {
+          w.i++;
+          if (w.i >= w.path.length) {
+            walkers.splice(k, 1);
+            swing(w.person, 0);               // stand still
+            w.person.position.y = 0;
+            w.onDone && w.onDone();
+          }
+          continue;
+        }
+        const step = Math.min(0.045, dist);
+        w.person.position.x += dx / dist * step;
+        w.person.position.z += dz / dist * step;
+        w.person.rotation.y = Math.atan2(dx, dz);
+        const t = performance.now() * 0.012;
+        swing(w.person, Math.sin(t) * 0.6);   // arms and legs swing
+        w.person.position.y = Math.abs(Math.sin(t)) * 0.04;
+      }
+    }
+
     (function animate() {
       if (people) fan.rotation.y += 0.2;
+      moveWalkers();
       renderer.render(scene, camera);
       requestAnimationFrame(animate);
     })();
