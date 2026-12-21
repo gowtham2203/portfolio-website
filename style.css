@@ -88,6 +88,7 @@ form .btn { font: inherit; cursor: pointer; justify-self: start; }
   body { background: #fff; }
   .page { margin: 0; padding: 0; box-shadow: none; }
 }
+
 /* ---------- 3D model controls ---------- */
 #model {
   box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
@@ -145,3 +146,6 @@ form .btn { font: inherit; cursor: pointer; justify-self: start; }
   color: #0f172a;
   background: #eef3ff;
   border: 1px solid #d6e2fb;
+  padding: 10px 16px;
+  border-radius: 999px;
+}
